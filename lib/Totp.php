@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+
+function base32_encode(string $data): string {$alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';$bits='';foreach(str_split($data) as $char)$bits.=str_pad(decbin(ord($char)),8,'0',STR_PAD_LEFT);$out='';foreach(str_split($bits,5) as $chunk){$chunk=str_pad($chunk,5,'0');$out.=$alphabet[bindec($chunk)];}return $out;}
+function base32_decode(string $value): string {$alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';$value=strtoupper(preg_replace('/[^A-Z2-7]/','',$value));$bits='';foreach(str_split($value) as $char){$pos=strpos($alphabet,$char);if($pos===false)continue;$bits.=str_pad(decbin($pos),5,'0',STR_PAD_LEFT);}$out='';foreach(str_split($bits,8) as $chunk)if(strlen($chunk)===8)$out.=chr(bindec($chunk));return $out;}
+function totp_secret(): string { return base32_encode(random_bytes(20)); }
+function totp_code(string $secret, ?int $time=null): string {$counter=intdiv($time??time(),30);$binary=pack('N2',0,$counter);$hash=hash_hmac('sha1',$binary,base32_decode($secret),true);$offset=ord($hash[19])&15;$number=((ord($hash[$offset])&127)<<24)|((ord($hash[$offset+1])&255)<<16)|((ord($hash[$offset+2])&255)<<8)|(ord($hash[$offset+3])&255);return str_pad((string)($number%1000000),6,'0',STR_PAD_LEFT);}
+function totp_verify(string $secret,string $code): bool {if(!preg_match('/^\d{6}$/',$code))return false;foreach([-1,0,1] as $window)if(hash_equals(totp_code($secret,time()+$window*30),$code))return true;return false;}
+function totp_encrypt(string $secret,array $config): string {$key=hash('sha256',(string)$config['db']['pass'].'|abarrotes-totp',true);$iv=random_bytes(12);$tag='';$cipher=openssl_encrypt($secret,'aes-256-gcm',$key,OPENSSL_RAW_DATA,$iv,$tag);if($cipher===false)throw new RuntimeException('No se pudo proteger el autenticador.');return base64_encode($iv.$tag.$cipher);}
+function totp_decrypt(string $payload,array $config): string {$raw=base64_decode($payload,true);if($raw===false||strlen($raw)<29)return '';$key=hash('sha256',(string)$config['db']['pass'].'|abarrotes-totp',true);return (string)openssl_decrypt(substr($raw,28),'aes-256-gcm',$key,OPENSSL_RAW_DATA,substr($raw,0,12),substr($raw,12,16));}

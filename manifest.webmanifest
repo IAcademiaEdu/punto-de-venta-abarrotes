@@ -1,0 +1,9 @@
+{
+  "name": "Abarrotes Control",
+  "short_name": "Abarrotes",
+  "start_url": "index.php",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#176b47",
+  "description": "Inventario, caja y ventas para tienda de abarrotes"
+}

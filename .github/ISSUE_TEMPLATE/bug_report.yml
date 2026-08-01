@@ -1,0 +1,34 @@
+name: Reporte de error
+description: Informa un comportamiento reproducible del sistema.
+title: "[Error]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: No incluyas credenciales, datos personales ni información de producción. Para vulnerabilidades usa la política de seguridad.
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      placeholder: v1.0.0 o commit
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción y resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Entorno
+      description: Versiones de PHP, base de datos, servidor y navegador, sin datos privados.
+    validations:
+      required: true
